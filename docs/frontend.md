@@ -2,7 +2,7 @@
 
 <a href="https://libis.github.io/rdm-review-dashboard/roles.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Roles</button></a> <a href="https://libis.github.io/rdm-review-dashboard/checks.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Checks</button></a> <a href="https://libis.github.io/rdm-review-dashboard/emails.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Emails</button></a> <a href="https://libis.github.io/rdm-review-dashboard/review-workflow.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Review workflow</button></a> 
 
-# Review Dashboard Frontend
+# Frontend
 
 The Review Dashboard provides the user interface for reviewing datasets in Dataverse. It requires a running review dashboard backend and is built using Angular CLI  14.1.2. The frontend communicates exclusively with the backend API and cannot function independently. 
 
@@ -33,7 +33,7 @@ Users without the required permissions cannot access the Review Dashboard. More 
 
 ## User interface overview
 
-### Selection
+### 1. Selection
 
 In this screen, the user can see a list of datasets in Dataverse, organized into tabs. To adjust the number of datasets per page, enter the number in the textbox at the bottom of the page and press enter. 
 
@@ -58,7 +58,7 @@ Reviewers can:
 Administrators can additionally **Change Reviewer** of the dataset.
 
 
-### Details
+### 2. Details
 
 The details screen presents not only more detailed information, such as the disk size of the dataset, but also the **Review Checklist** and **Internal Notes**. 
 
@@ -81,7 +81,7 @@ In this section, the user can take notes about the review. The contents of the i
 > [!IMPORTANT] 
 > The internal notes are not shared with the dataset creators, but are shared with the helpdesk when **ask for support** is clicked. They also persist between reviewers and reviews. 
 
-### Feedback
+### 3. Feedback
 
 The feedback screen provides:
 
@@ -96,7 +96,7 @@ Two options below:
 - **Publish**: To proceed to publishing the dataset. 
 - **Return**: Return the dataset to the author. A feedback email will be sent to the dataset contact.  
 
-### Publish/Return
+### 4. Publish/Return
 This screen lets the user to finalize their decision to publish the dataset or return it to the author. 
 
 #### Publish

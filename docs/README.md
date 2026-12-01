@@ -52,9 +52,7 @@ The Review Dashboard integrates with Dataverse and combines metadata retrieval a
                Review Dashboard      
 
 
-For a detailed architectural overview, see:
-
-- [Architecture](architecture.md)
+For a detailed architectural overview, see: [Architecture](architecture.md).
 
 
 ## Quick start
@@ -83,6 +81,7 @@ See: [Installation](installation.md)
 | Email delivery | SMTP server & credentials, helpdesk email addresses, test email address | [Backend](backend.md)
 | Feedback emails | Email templates, placeholders, and default email content | [Emails](emails.md) |
 
+
 ## Documentation
 
 ### Getting started
@@ -102,9 +101,11 @@ See: [Installation](installation.md)
 
 - [Review workflow](review-workflow.md)
 
+
 ## Acknowledgement
 
 This project was developed with support from KU Leuven and FOSB. We would like to thank all contributors and reviewers who provided valuable feedback throughout the design, implementation, and testing of the Review Dashboard.
+
 
 ## License
 

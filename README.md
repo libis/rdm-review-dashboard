@@ -1,4 +1,4 @@
-![RDR-logo](images/RDR-logo.png)
+![RDR-logo](docs/images/RDR-logo.png)
 
 # Review Dashboard
 ## Introduction

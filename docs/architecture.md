@@ -29,8 +29,7 @@ SOLR[Solr]
 API[Native API]  
 
 BE[Review Dashboard Backend]  
-UI[Review Dashboard UI]  
-CMD_UI[Check My Dataset UI]  
+UI[Review Dashboard UI]   
 
 DV --- PG  
 DV --- SOLR  
@@ -39,7 +38,6 @@ PG --- BE
 SOLR --- BE  
 API --- BE  
 BE --- UI
-BE --- CMD_UI
 ```
 ### Dataverse
 
@@ -72,9 +70,9 @@ The backend provides
 
 Backend includes a Huey based task consumer that runs Python scripts  on specified number of workers. It can be configured to use Redis or Filesystem as task broker.  
 
-The backend can also serve the frontend applications as static content.
+The backend can also serve the frontend application as static content.
 
-More information, see: [Backend](backend.md)
+More information, see: [Backend](backend.md).
 
 ### Frontend
 
@@ -89,7 +87,7 @@ The frontend provides:
 
 It communicates exclusively with the backend.
 
-More information, see: [Frontend](frontend.md)
+More information, see: [Frontend](frontend.md).
 
 
 ## Review workflow
@@ -132,9 +130,7 @@ More information, see: [Review workflow](review-workflow.md)
 
 ## Validation and review framework
 
-The validation framework is driven by issue definitions and autocheck scripts. 
-
-The Dashboard uses these components to support review workflows and feedback generation.
+The validation framework is driven by issue definitions and autocheck scripts. The Dashboard uses these components to support review workflows and feedback generation.
 
 For a detailed description of the configuration of checks and feedback, see: [Checks](checks.md). 
 

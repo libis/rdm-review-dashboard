@@ -75,7 +75,7 @@ Each issue has the following structure:
 
 ### Properties
 
-**category**
+#### `category`
 
 Groups issues together in the review checklist.
 
@@ -85,23 +85,23 @@ Common categories include:
 - metadata
 - terms
 
-**id**
+#### `id`
 
 unique identifier of the issue. This should match the issue name.
 
-**title**
+#### `title`
 
 Human-readable title shown in the review checklist.
 
-**condition**
+#### `condition`
 
 Describes the expected situation. The reviewer sees this text in the checklist and confirms it when the requirement is met.
 
-**warning**
+#### `warning`
 
 Describes the situation when the issue is present. This text is shown in the review summary.
 
-**message**
+#### `message`
 
 Detailed guidance for dataset contributors. The message is automatically added to feedback emails when the issue is selected during review. HTML tags may be used, including links to relevant documentation.
 
@@ -125,7 +125,7 @@ Detailed guidance for dataset contributors. The message is automatically added t
 
 **Checklist representation**
 
-The issue appears as a checklist item for reviewers ([see screenshot](images/checklist.png))
+The issue appears as a checklist item for reviewers ([see screenshot](images/checklist.png)).
 
 **Review summary representation**
 
@@ -178,10 +178,12 @@ Autocheck definitions serve two purposes:
 
 ### Structure
 
+```json
 {
 "name": "readme",
 "helpText": "<div>README.txt or README.md file is present...</div>"
 }
+```
 
 | Property   | Description                                                   |
 | ---------- | ------------------------------------------------------------- |
@@ -223,7 +225,7 @@ Warning messages are displayed when hovering the corresponding checklist item to
 
 New autocheck scripts can be based on the provided template:
 
-config/automations/template.py
+```config/automations/template.py```
 
 
 ```python
@@ -258,7 +260,11 @@ Warning messages are displayed in the review dashboard and should clearly explai
 
 ### Example
 
-The example below checks whether a dataset contains a README file.
+The example below checks whether a dataset contains a README file: 
+
+- Checks positive if 1 README file has been found.
+- Gives warning if filesize < 15 bytes.
+- Gives warning if multiple README files have been found.
 
 
 ```python
@@ -266,55 +272,52 @@ from autochecks.check import CheckResult, DatasetContext
 from utils.logging import logging
 from datetime import datetime
 import time
+import re
 
-min_filesize = 15
+filesize_in_bytes_ge = 15
+fname_matches_regex = r"(?i)^(?:\d+[-_])?read_?me(?:[-_][a-z0-9]+)*(?:\.(?:md|markdown|rst|txt|doc|docx|odt))?$"
 
-readme_fnames = [
-    "readme.txt",
-    "readme.md",
-    "00_readme.txt",
-    "00_readme.md"
-]
+r = re.compile(fname_matches_regex)
 
-def get_files_with_name(files, namelist):
+def is_filename_readme(fname: str)->bool:
+    return r.match(fname) != None
+
+
+def get_readme_files(files):
     result = []
-
     for file in files:
         fname = file.get("dataFile").get("filename")
         fsize = file.get("dataFile").get("filesize")
         restricted = file.get("restricted")
-
-        if fname.lower() in namelist:
+        if is_filename_readme(fname):
             result.append({
-                "filename": fname,
-                "filesize": fsize,
-                "restricted": restricted
-            })
-
+                    "filename": fname,
+                    "filesize": fsize,
+                    "restricted": restricted
+                })
     return result
 
-def run(context: DatasetContext) -> CheckResult:
+def check_readme_files(readmes):
     result = None
-    warning = ""
+    warning : str|None = ""
 
-    readmes = get_files_with_name(
-        context.files,
-        readme_fnames
-    )
-
+    num_readmes = len(readmes)
     for file in readmes:
-        if file.get("filesize") < min_filesize:
-            warning += (
-                f"{file.get('filename')} "
-                f"has length < {min_filesize} characters.\n"
-            )
-
+        if file.get("filesize") < filesize_in_bytes_ge:
+            warning += f"{file.get("filename")} has length < {filesize_in_bytes_ge} bytes. \n "
+    if not warning and num_readmes == 1:
+        result = True
+    if num_readmes == 0:
+        warning = "There are no readme files."
+    elif num_readmes>1:
+        warning += f"There are {num_readmes} readme files."
     if warning == "":
         warning = None
+    return result, warning
 
-    if not warning and len(readmes) == 1:
-        result = True
-
+def run(context: DatasetContext) -> CheckResult:
+    readmes = get_readme_files(context.files)
+    result, warning = check_readme_files(readmes)
     return CheckResult(result, warning)
 ```
 
