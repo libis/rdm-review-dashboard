@@ -1,11 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, signal, WritableSignal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
 export class Config {
   constructor(private http: HttpClient) {}
   private config: any;
+  public issues: WritableSignal<any[] | null> = signal(null);
 
   loadConfig() {
     return this.http
@@ -36,8 +38,20 @@ export class Config {
     return this.config.allChecksSucceededHTML;
   }
   get noResultWarning() {
-    console.log('noResultWarning', this.config.noResultWarning);
     return this.config.noResultWarning;
   }
-
+  async loadIssues(): Promise<void> {
+    if (this.issues() !== null) {
+      return;
+    }
+    try {
+      const data = await firstValueFrom(
+        this.http.get<any[]>('assets/issue-definitions.json')
+      );
+      this.issues.set(data ?? []);
+    } catch (error) {
+      console.error('[Config] Could not load issue definitions:', error);
+      this.issues.set([]);
+    }
+  }
 }

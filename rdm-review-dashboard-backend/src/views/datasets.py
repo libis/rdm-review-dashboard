@@ -1,17 +1,19 @@
 import fastapi
-from typing import Optional
+from typing import Optional, Annotated
 from utils.logging import logging
 from services.dataverse.dataset import metadata
+from services import auth
 from services import issue
 from autochecks.dataset_context import DatasetContext
 from utils import response_headers
 from autochecks import autocheck_orchestrator
+from services.dataverse import postgresql
 
 router = fastapi.APIRouter()
 
 
 @router.get("/api/datasets")
-@response_headers.inject_uid(["reviewer", "admin"])
+@auth.require_auth(groups_allowed=["admin", "reviewer"], allow_indirect_assignments=True)
 async def async_get_datasets_details(
     response: fastapi.Response,
     request: fastapi.Request,
@@ -27,8 +29,22 @@ async def async_get_datasets_details(
     )
     return datasets
 
+
+@router.get("/api/datasets/stats/reviewStatus")
+@auth.require_auth(groups_allowed=["admin", "reviewer"])
+async def get_review_status_counts(
+    response: fastapi.Response,
+    request: fastapi.Request,
+    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False),
+    reviewer: Optional[str] = fastapi.Query(default=None),
+):
+    """Retrieves a list of all status counts for datasets."""
+    datasets = await metadata.get_review_status_counts(reviewer=reviewer)
+    return list(datasets.values())
+
+
 @router.post("/api/datasets/{persistent_identifier:path}/issues/autochecks/:update")
-@response_headers.inject_uid(["reviewer", "admin"])
+@auth.require_auth(groups_allowed=["admin", "reviewer"], assignments_required={"roles": ["admin", "reviewer"], "object": "dataset_draft"}, allow_indirect_assignments=True)
 async def update_dataset_issues_from_autocheck(
     response: fastapi.Response,
     request: fastapi.Request,
@@ -42,7 +58,7 @@ async def update_dataset_issues_from_autocheck(
 
 
 @router.post("/api/datasets/{persistent_identifier:path}/issues/checklist")
-@response_headers.inject_uid(["reviewer", "admin"])
+@auth.require_auth(groups_allowed=["admin", "reviewer"], assignments_required={"roles": ["reviewer"], "object": "dataset_draft"}, allow_indirect_assignments=True)
 async def update_dataset_issues(
     response: fastapi.Response,
     request: fastapi.Request,
@@ -61,7 +77,7 @@ async def update_dataset_issues(
 
 
 @router.get("/api/datasets/{persistent_identifier:path}/issues")
-@response_headers.inject_uid(["reviewer", "admin"])
+@auth.require_auth(groups_allowed=["admin", "reviewer"])
 async def get_dataset_issues(
     response: fastapi.Response,
     request: fastapi.Request,
@@ -74,7 +90,7 @@ async def get_dataset_issues(
 
 
 @router.get("/api/datasets/{persistent_identifier:path}/contact")
-@response_headers.inject_uid(["reviewer", "admin"])
+@auth.require_auth(groups_allowed=["admin", "reviewer"])
 async def get_dataset_contact(
     response: fastapi.Response,
     request: fastapi.Request,
@@ -86,51 +102,39 @@ async def get_dataset_contact(
     return contact
 
 
-@router.get("/api/datasets/stats/reviewStatus")
-@response_headers.inject_uid(["reviewer", "admin"])
-async def async_get_datasets_details(
-    response: fastapi.Response,
-    request: fastapi.Request,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False),
-    reviewer: Optional[str] = fastapi.Query(default=None),
-):
-    """Retrieves a list of all status counts for datasets."""
-    datasets = await metadata.get_review_status_counts(reviewer=reviewer)
-    return list(datasets.values())
-
-
 @router.get("/api/datasets/{persistent_identifier:path}/draft/metadata")
-@response_headers.inject_uid(["reviewer", "admin"])
+@auth.require_auth(groups_allowed=["admin", "reviewer", "researcher"], assignments_required={"roles": ["admin", "reviewer", "contributor"], "object": "dataset_draft"}, allow_indirect_assignments=True)
 async def get_dataset_draft_metadata(
     response: fastapi.Response,
     request: fastapi.Request,
-    persistent_identifier: str,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False),
+    persistent_identifier: str
 ):
     """Retrieves the specified dataset's draft version's details."""
     datasets = await metadata.async_get_dataset_draft_metadata(persistent_identifier)
     return datasets
 
 
-@router.get("/api/datasets/{persistent_identifier:path}/draft/metadata/:flatten")
-@response_headers.inject_uid(["reviewer", "admin"])
+@router.get("/api/datasets/{persistent_identifier:path}/draft/info")
+@auth.require_auth(groups_allowed=["admin", "reviewer", "researcher"], assignments_required={"roles": ["admin", "reviewer", "contributor"], "object": "dataset_draft"}, allow_indirect_assignments=True)
 async def get_dataset_draft_metadata_flatten(
     response: fastapi.Response,
     request: fastapi.Request,
-    persistent_identifier: str,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False),
+    persistent_identifier: str
 ):
     """Retrieves the specified dataset's draft version's flattened metadata."""
-    datasets = DatasetContext(persistent_identifier).metadata
-    return datasets
+    dataset = DatasetContext(persistent_identifier)
+    result = {"identifier": persistent_identifier}
+    citation = dataset.metadata.get("citation", {})
+    result["title"] = citation.get("title", {})
+    result["datasetUrl"] =  persistent_identifier
+    return result
 
 @router.get("/api/datasets/{persistent_identifier:path}/draft/files")
 @response_headers.inject_uid(["reviewer", "admin"])
 async def get_dataset_draft_files(
     response: fastapi.Response,
     request: fastapi.Request,
-    persistent_identifier: str,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False),
+    persistent_identifier: str
 ):
     """Retrieves the specified dataset's draft version's file list."""
     datasets = DatasetContext(persistent_identifier).files
@@ -138,24 +142,22 @@ async def get_dataset_draft_files(
 
 
 @router.post("/api/datasets/{persistent_identifier:path}/:startChecks")
-@response_headers.inject_uid(["reviewer", "admin", "researcher"])
+@auth.require_auth(groups_allowed=["admin", "reviewer", "researcher"], assignments_required={"roles": ["admin", "reviewer", "contributor"], "object": "dataset_draft"}, allow_indirect_assignments=True)
 async def post_start_autocheck_tasks(
     response: fastapi.Response,
     request: fastapi.Request,
-    persistent_identifier: str,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False)
+    persistent_identifier: str
 ):
     """Updates the autocheck results and returns the results."""
     result = autocheck_orchestrator.orchestrate_autochecks(persistent_identifier)
     return result
 
 @router.get("/api/datasets/{persistent_identifier:path}/:pollResults")
-@response_headers.inject_uid(["reviewer", "admin", "researcher"])
+@auth.require_auth(groups_allowed=["admin", "reviewer", "researcher"], assignments_required={"roles": ["admin", "reviewer", "contributor"], "object": "dataset_draft"}, allow_indirect_assignments=True)
 async def get_poll_autocheck_tasks_results(
     response: fastapi.Response,
     request: fastapi.Request,
-    persistent_identifier: str,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False)
+    persistent_identifier: str
 ):
     """Updates the autocheck results and returns the results."""
     result = autocheck_orchestrator.get_check_status(persistent_identifier)
@@ -166,26 +168,22 @@ async def get_poll_autocheck_tasks_results(
 
 
 @router.get("/api/datasets/{persistent_identifier:path}")
-@response_headers.inject_uid(["reviewer", "admin", "researcher"])
+@auth.require_auth(groups_allowed=["admin", "reviewer", "researcher"], assignments_required={"roles": ["admin", "reviewer", "contributor"], "object": "dataset_draft"}, allow_indirect_assignments=True)
 async def get_dataset_details(
     response: fastapi.Response,
     request: fastapi.Request,
-    persistent_identifier: str,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False),
+    persistent_identifier: str
 ):
     """Retrieves the specified dataset's details."""
     datasets = await metadata.async_get_dataset_details(persistent_identifier)
     return datasets
 
 @router.get("/api/issues/{issueList}")
-@response_headers.inject_uid(["reviewer", "admin"])
-async def get_dataset_issues(
+@auth.require_auth(groups_allowed=["admin", "reviewer"])
+async def get_issue_definitions(
     response: fastapi.Response,
     request: fastapi.Request,
-    issueList: str,
-    AJP_USER: Optional[str] = fastapi.Header(default=None, convert_underscores=False),
+    issueList: str
 ):
     """Retrieves the issue definitions."""
-    
-    
     return issue.get_issue_definitions(issueList)

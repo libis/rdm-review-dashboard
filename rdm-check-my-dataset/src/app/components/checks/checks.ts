@@ -1,0 +1,270 @@
+import { Component, computed, inject, Input, signal, Signal, WritableSignal } from '@angular/core';
+import { Config } from '../../services/config';
+import { DatasetContext } from '../../models/dataset-context';
+import { HttpClient } from '@angular/common/http';
+import { CheckResult } from '../../models/issue-definition';
+import { AvatarModule } from 'primeng/avatar';
+import { AccordionModule } from 'primeng/accordion';
+import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
+import { DividerModule } from 'primeng/divider';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { SpeedDialModule } from 'primeng/speeddial';
+import { CheckItem } from '../check-item/check-item';
+import { runChecks } from './script-runner';
+import { MenuItem, MessageService } from 'primeng/api';
+
+@Component({
+  selector: 'app-checks',
+  imports: [
+    AvatarModule,
+    CardModule,
+    AccordionModule,
+    DividerModule,
+    ButtonModule,
+    ProgressSpinnerModule,
+    ProgressBarModule,
+    SpeedDialModule,
+    CheckItem
+  ],
+
+  templateUrl: './checks.html',
+  styleUrl: './checks.scss',
+})
+export class Checks {
+  private readonly http = inject(HttpClient);
+  private readonly config = inject(Config);
+  private readonly issues = this.config.issues;
+  public items: MenuItem[] | null = null;
+
+  public checkResults = computed(
+    () => {
+      var result = [];
+      const context = this.datasetContext();
+      var checkResults = context ? runChecks(context) : null;
+      for (let issue of this.issues() ?? []) {
+        const checkResult: CheckResult | null = checkResults?.get(issue.script) ?? null;
+        result.push(
+          {
+            id: issue.id,
+            definition: issue,
+            result: checkResult
+
+          }
+        )
+      }
+      return result;
+
+    }
+  );
+
+  public isAllChecksPassed(){
+    var passedChecks = 0;
+    var numScripts = 0;
+    for (let issue of this.checkResults()) {
+      if (issue.definition?.script && issue.definition?.script !== "") {
+        numScripts ++;
+      }
+      if (issue.result && issue.result.result === false) {
+        return false;
+      } else if (issue.result?.result===true) {
+        passedChecks ++;
+      }
+    }
+    if (numScripts === passedChecks) {
+      return true;
+    }
+    return false;
+  }
+  public isAllChecksDone(){
+    var doneChecks = 0;
+    var numScripts = 0;
+    for (let issue of this.checkResults()) {
+      console.log(issue)
+      if (issue.definition?.script && issue.definition?.script !== "") {
+        numScripts ++;
+      }
+      if (issue.result !== null) {
+        doneChecks ++;
+      }
+    }
+    if (numScripts === doneChecks) {
+      return true;
+    }
+    return false;
+  }
+
+  public isIssueDisplayed(issue: any, condition: string) {
+    if (!condition || condition.toLowerCase() === "never") {
+      return false;
+    }
+    if (condition.toLowerCase() === "always" || condition.toLowerCase() === "a") {
+      return true;
+    }
+
+    let checkResult = issue.result;
+    if (!checkResult) {
+      return false
+    }
+
+    if (condition.toLowerCase() === "checked") {
+      console.log(issue, checkResult);
+        return true;
+      
+    }
+
+
+    if (condition.toLowerCase() === "success" || condition.toLowerCase() === "s" || condition.toLowerCase() === "on_success") {
+      if (checkResult.result === true) {
+        return true;
+      }
+    }
+    if (condition.toLowerCase() === "fail" || condition.toLowerCase() === "f" || condition.toLowerCase() === "on_fail") {
+      if (checkResult.result === false) {
+        return true;
+      }
+    }
+    if (condition.toLowerCase() === "fail_or_warning" || condition.toLowerCase() === "fw" || condition.toLowerCase() === "on_fail_or_warning") {
+      if (checkResult.result === false || checkResult.warning !== null ) {
+        return true;
+      }
+    }
+    return false;
+
+  }
+  public getCategories(issues: any[], issueDisplayCondition: string) {
+    var result: string[] = [];
+    for (let issue of issues) {
+      if (!this.isIssueDisplayed(issue, issueDisplayCondition)) {
+        continue;
+      }
+      if (!result.includes(issue.definition["category"])) {
+        result.push(issue.definition["category"]);
+      }
+
+    }
+    return result;
+
+  }
+
+  public getNoResultWarning() {
+    return this.config.noResultWarning();
+  }
+
+  public filterByCategory(issues: any[], category: string) {
+    return issues.filter(
+      (issue) => issue?.definition.category === category
+    )
+
+  }
+
+  public filterByCheckResult(issues: any[], displayCondition: string = "") {
+    return issues.filter(
+      (issue) => displayCondition === "" || this.isIssueDisplayed(issue, displayCondition)
+    )
+  }
+
+  public datasetContext: WritableSignal<DatasetContext | null> = signal(null);
+  public datasetTitle = computed(
+    () => this.datasetContext()?.metadata["citation"]["title"]
+  );
+  public datasetPid: WritableSignal<string | null> = signal(null);
+  public siteUrl: WritableSignal<string | null> = signal(null);
+  public datasetUrl: Signal<string | null> = computed(
+    () => `${this.siteUrl()}/dataset.xhtml?persistentId=${encodeURIComponent(this.datasetPid() ?? "")}&version=DRAFT`
+  )
+  public checkingStatus: WritableSignal<string|null> = signal(null);
+
+  @Input()
+  set callback(encodedCallback: string) {
+    if (!encodedCallback) {
+      return;
+    }
+    this.loadFromCallback(encodedCallback).catch((error) => {
+      this.checkingStatus.set("error");
+      console.error('[Checklist] Could not load Dataverse parameters:', error);
+    });
+  }
+  private async loadFromCallback(encodedCallback: string): Promise<void> {
+
+    const callbackUrl = this.decodeCallback(encodedCallback);
+    const callback = new URL(callbackUrl);
+
+    console.log(callback.pathname + callback.search)
+    const params = await this.fetchJson(callback.pathname + callback.search, 'Dataverse signed callback');
+    const dataverseParams = params.queryParameters ?? {};
+    const signedUrls = params.signedUrls ?? [];
+
+    const signedUrlFor = (name: string) => {
+      const call = signedUrls.find((item: any) => item.name === name);
+      if (!call?.signedUrl) throw new Error(`Dataverse did not provide the ${name} signed URL.`);
+      this.checkingStatus.set("error");
+      return call.signedUrl;
+    };
+
+    this.siteUrl.set(String(dataverseParams.siteUrl ?? '').replace(/\/$/, ''));
+    this.datasetPid.set(String(dataverseParams.datasetPid ?? ''));
+
+    const version = await this.fetchJson(signedUrlFor('getDatasetVersion'), 'Dataset metadata request');
+    this.datasetContext.set(new DatasetContext(version));
+  }
+
+  async ngOnInit() {
+    await this.config.loadIssues();
+    this.items = [
+      {
+        label: 'Contact Helpdesk',
+        tooltip: 'Contact Helpdesk',
+        icon: 'pi pi-question',
+        command: () => {
+    window.open(
+      `mailto:${this.config.helpDeskEmail}?subject=[Check-My-Dataset Review] (${'doi'})`, "_top");
+        },
+      },
+      {
+        label: 'Support & Guidelines',
+        tooltip: 'Support & Guidelines',
+        icon: 'pi pi-book',
+        command: () => {
+          window.open(this.config.supportLink, "_blank");
+        },
+      },
+    ];
+
+  }
+
+  openDatasetInNewTab() {
+    console.log("open in new tab");
+  }
+
+  private unwrap(payload: any) {
+    this.checkingStatus.set("error");
+    if (!payload || payload.status === 'ERROR') throw new Error(payload?.message ?? 'Dataverse returned an error.');
+    return payload.data ?? payload;
+  }
+
+  private decodeCallback(encodedCallback: string): URL {
+    const base64 = encodedCallback.replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    return new URL(new TextDecoder().decode(bytes));
+  }
+  private async fetchJson(url: string, label: string) {
+    const response = await fetch(url, { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || payload?.status === 'ERROR') {
+      this.checkingStatus.set("error");
+      throw new Error(payload?.message ?? `${label} failed (${response.status}).`);
+    }
+    return this.unwrap(payload);
+  }
+  constructor(
+  ) {
+
+  }
+  getAllChecksSucceededHTML() {
+    return this.config.allChecksSucceededHTML.replace("{dataverseName}", this.config.dataverseName).replace("{helpDeskEmail}", this.config.helpDeskEmail);
+  }
+}
+        

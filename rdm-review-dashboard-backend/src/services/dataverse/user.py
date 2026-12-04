@@ -2,6 +2,7 @@ import json
 from typing import List
 from services.dataverse import postgresql
 from utils.logging import logging
+from fastapi import HTTPException
 
 GROUP_ALIASES = {}
 USERS = {}
@@ -34,7 +35,7 @@ async def get_user_info(user_id: str) -> dict:
     return result
 
 
-async def get_user_roles(user_id: str) -> dict:
+async def get_user_groups(user_id: str) -> dict:
     """Returns the roles of the user."""
     dataverse_user_id = user_id.strip("@")
     rows = postgresql.query_dataverse_user_info(dataverse_user_id)
@@ -52,6 +53,13 @@ async def get_user_roles(user_id: str) -> dict:
         )
     result.update(USERS.get("@" + user_id, {}))
     return result
+
+async def get_user_data(user_id: str) -> dict:
+    """Returns the roles of the user."""
+    dataverse_user_id = user_id.strip("@")
+    
+    rows = postgresql.query_dataverse_user_info(dataverse_user_id)
+    return rows
 
 
 async def format_user_data(record):
@@ -95,14 +103,38 @@ async def get_dataverse_assignees(groups=None) -> List[dict]:
     return list(users.values())
 
 
-async def get_user_assigned_datasets(user_id: str, roles: List[str]):
+async def get_dataset_assignment(user_id: str, roles: List[str], persistent_id: str=None, only_drafts=False, allow_indirect=False):
+    """Returns the user's assignments on one dataset, direct or inherited from a parent collection."""
+    authority = persistent_id.split("/")[0].replace("doi:", "")
+    identifier = "/".join(persistent_id.split("/")[1:])
+    rows = postgresql.query_direct_assignments(user_id, roles)
+    if allow_indirect:
+        rows_indirect = postgresql.query_indirect_assignments(user_id, roles)
+        rows.extend(rows_indirect)
+    result = []
+    if not persistent_id:
+        result = rows
+    else:
+        for row in rows:
+            if row.get("authority") == authority and row.get("identifier") == identifier:
+                if not only_drafts or row.get("versionstate") == "DRAFT":
+                    result.append(row)
+    return result
+
+
+async def get_assigned_datasets(user_id: str, roles: List[str]):
     query_results = postgresql.query_user_assignments(user_id, roles)
     result = []
     for dataset in query_results:
+        version = None
+        if dataset.get("versionnumber") or dataset.get("minorversionnumber"):
+            version = f"{dataset.get('versionnumber') or 0}.{dataset.get('minorversionnumber') or 0}"
+        else:
+            version = "DRAFT"
         result.append(
             {
                 "identifier": f"doi:{dataset.get("authority")}/{dataset.get("identifier")}",
-                "version": f"{dataset.get("versionnumber",0)}.{dataset.get("minorversionnumber")}",
+                "version": version,
                 "role": f"{dataset.get("alias")}",
                 "title": f"{dataset.get("value")[0]}",
             }

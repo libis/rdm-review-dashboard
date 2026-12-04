@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Checklist } from './checklist';
+import { CheckItem } from './check-item';
 
-describe('Checklist', () => {
-  let component: Checklist;
-  let fixture: ComponentFixture<Checklist>;
+describe('CheckItem', () => {
+  let component: CheckItem;
+  let fixture: ComponentFixture<CheckItem>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Checklist]
+      imports: [CheckItem]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Checklist);
+    fixture = TestBed.createComponent(CheckItem);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

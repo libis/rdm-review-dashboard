@@ -1,4 +1,4 @@
-<a href="https://libis.github.io/rdm-review-dashboard/"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Overview</button></a> <a href="https://libis.github.io/rdm-review-dashboard/installation.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Installation</button></a> <a href="https://libis.github.io/rdm-review-dashboard/architecture.html"><button style="background-color:#147fa1; color:white; border:none; border-radius:8px; padding:8px 14px;">Architecture</button></a> <a href="https://libis.github.io/rdm-review-dashboard/backend.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Backend</button></a> <a href="https://libis.github.io/rdm-review-dashboard/frontend-review-dashboard.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Frontend Review Dashboard</button></a> <a href="https://libis.github.io/rdm-review-dashboard/frontend-check-my-dataset.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Frontend Check My Dataset</button></a>
+<a href="https://libis.github.io/rdm-review-dashboard/"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Overview</button></a> <a href="https://libis.github.io/rdm-review-dashboard/installation.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Installation</button></a> <a href="https://libis.github.io/rdm-review-dashboard/architecture.html"><button style="background-color:#147fa1; color:white; border:none; border-radius:8px; padding:8px 14px;">Architecture</button></a> <a href="https://libis.github.io/rdm-review-dashboard/backend.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Backend</button></a> <a href="https://libis.github.io/rdm-review-dashboard/frontend.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Frontend</button></a> 
 
 <a href="https://libis.github.io/rdm-review-dashboard/roles.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Roles</button></a> <a href="https://libis.github.io/rdm-review-dashboard/checks.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Checks</button></a> <a href="https://libis.github.io/rdm-review-dashboard/emails.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Emails</button></a> <a href="https://libis.github.io/rdm-review-dashboard/review-workflow.html"><button style="background-color:#00407A; color:white; border:none; border-radius:8px; padding:8px 14px;">Review workflow</button></a> 
 
@@ -6,22 +6,13 @@
 
 The review dashboard is a web application that supports dataset review, feedback, and curation workflows for Dataverse repositories.
 
-The platform can optionally be extended with Check My Dataset, a self-service validation application that allows researchers to assess draft datasets before review or publication.
-
 The platform consists of:
 
-- Shared backend services (Python)
-- Review Dashboard frontend (Angular)
-- Check My Dataset frontend (Angular)
+- Backend (Python)
+- Frontend (Angular)
 - Dataverse integrations
 - A configurable review and feedback framework
-- An shared automated validation (autocheck) framework
-
-Both applications use the same backend infrastructure and validation framework, but provide different user experiences:
-
-- Review Dashboard supports review workflows, dataset curation, and contributor feedback.
-- Check My Dataset supports self-service dataset validation and quality improvement.
-
+- An automated validation (autocheck) framework
 
 
 ## System architecture
@@ -38,8 +29,7 @@ SOLR[Solr]
 API[Native API]  
 
 BE[Review Dashboard Backend]  
-UI[Review Dashboard UI]  
-CMD_UI[Check My Dataset UI]  
+UI[Review Dashboard UI]   
 
 DV --- PG  
 DV --- SOLR  
@@ -48,7 +38,6 @@ PG --- BE
 SOLR --- BE  
 API --- BE  
 BE --- UI
-BE --- CMD_UI
 ```
 ### Dataverse
 
@@ -81,13 +70,13 @@ The backend provides
 
 Backend includes a Huey based task consumer that runs Python scripts  on specified number of workers. It can be configured to use Redis or Filesystem as task broker.  
 
-The backend can also serve the frontend applications as static content.
+The backend can also serve the frontend application as static content.
 
-More information, see: [Backend](backend.md)
+More information, see: [Backend](backend.md).
 
-### Review Dashboard Frontend
+### Frontend
 
-The Review Dashboard frontend provides:
+The frontend provides:
 
 - Overview of the datasets in review
 - Assignment management
@@ -98,20 +87,7 @@ The Review Dashboard frontend provides:
 
 It communicates exclusively with the backend.
 
-More information, see: [Frontend Review Dashboard](frontend-review-dashboard.md)
-
-### Check My Dataset Frontend
-
-The Check My Dataset frontend provides:
-
-- Dataset validation
-- Overview of detected issues
-- Complete validation results
-- Recommendations for improving dataset quality
-
-It communicates exclusively with the backend.
-
-More information, see: [Frontend Check My Dataset](frontend-check-my-dataset.md)
+More information, see: [Frontend](frontend.md).
 
 
 ## Review workflow
@@ -152,46 +128,12 @@ Return for revision
 More information, see: [Review workflow](review-workflow.md)
 
 
-## Check My Dataset workflow
-
-Check My Dataset enables researchers to evaluate datasets before they enter a formal review process.
-
-```text
-Researcher
-     │
-     ▼
-Select dataset
-     │
-     ▼
-Run validation checks
-     │
-     ▼
-Overview of issues
-     │
-     ▼
-All autocheck results
-     │
-     ▼
-Tips to improve dataset
-     │
-     ▼
-Dataset improvements
-```
-
 ## Validation and review framework
 
-The shared validation framework is driven by issue definitions and autocheck scripts. 
-
-- Review Dashboard uses these components to support review workflows and feedback generation.
-- Check My Dataset uses the same validation framework to present validation results and recommendations directly to dataset contributors.
- 
-A single autocheck script can be reused by both applications.
+The validation framework is driven by issue definitions and autocheck scripts. The Dashboard uses these components to support review workflows and feedback generation.
 
 For a detailed description of the configuration of checks and feedback, see: [Checks](checks.md). 
 
-### Review Dashboard
-
-The review workflow is driven by a set of configurable definitions and scripts that determine how datasets are evaluated and how feedback is generated.
 
 ```text
 Issue Definition
@@ -218,25 +160,8 @@ Automatic Evaluation
 
 Selected review issues are automatically converted into dataset feedback and incorporated into configurable email templates. More information, see: [Emails](emails.md).
 
-### Check My Dataset
-
-
-```text
-Issue Definition
-       │
-       ▼
-Autocheck Script
-       │
-       ▼
-Automatic Evaluation
-       │
-       ▼
-Dataset Recommendations
-```
 
 ## 4. Authentication and authorization
-
-Neither the Review Dashboard nor Check My Dataset manage authentication themselves.
 
 Authenticated user information is retrieved from HTTP request headers configured in the backend. User permissions are derived from Dataverse permissions and role mappings.
 
