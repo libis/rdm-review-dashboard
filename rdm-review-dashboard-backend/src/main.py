@@ -147,7 +147,6 @@ def configure_auth(settings):
     response_headers.ROLES = get_setting(settings, "reviewerRoles", required=True)
     response_headers.USERID_HEADER_FIELD = get_setting(settings, "userIdHeaderField")
     user.GROUP_ALIASES = get_setting(settings, "dataverseUserGroupAliases", required=True)
-    auth.GROUPS = get_setting(settings, "groupAliasMapping", required=True)
 
 def configure_dataset_issue_definitions(settings):
     issue.ISSUE_DEFINITIONS_FILE = get_setting(settings, "issueDefinitionsFile", required=True)
