@@ -1,0 +1,38 @@
+<table>
+  <tr style="vertical-align: top; margin: 3px">
+    @if (issue.result?.result===true) {
+      <td>
+        <div style="padding: 0.5rem; display: inline">
+          <i class="pi pi-check green-icon dropshadow"> </i>
+        </div>
+      </td>
+    } @else if (issue.result?.result===false) {
+      <td>
+        <div style="padding: 0.5rem; display: inline">
+          <i class="pi pi-times red-icon dropshadow"> </i>
+        </div>
+      </td>
+    } @else if (issue.result?.warning !== null && issue.result.additionalInfo?.no_result !== true ) {
+      <td>
+        <div style="padding: 0.5rem; display: inline" [pTooltip]="issue.result?.warning">
+          <i class="pi pi-exclamation-triangle orange-icon dropshadow"></i>
+        </div>
+      </td>
+    } @else if (issue.result?.warning !== null && issue.result.additionalInfo.no_result===true){
+      <td>
+        <div style="padding: 0.5rem; display: inline" [pTooltip]="issue.result?.warning">
+          <i class="pi pi-exclamation-triangle orange-icon dropshadow" style="opacity: 0.5;"></i>
+        </div>
+      </td>
+    }
+
+    @else {
+      <td>
+        <div style="padding: 0.5rem; display: inline" >
+          <i class="pi pi-exclamation-triangle orange-icon dropshadow" style="opacity: 0.5;"></i>
+        </div>
+      </td>
+    }
+    <div>{{ issue.definition?.all_results_header }}</div>
+  </tr>
+</table>
