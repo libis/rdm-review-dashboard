@@ -149,7 +149,7 @@ export class Checks {
   }
 
   public getNoResultWarning() {
-    return this.config.noResultWarning();
+    return this.config.noResultWarning;
   }
 
   public filterByCategory(issues: any[], category: string) {
