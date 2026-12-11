@@ -1,7 +1,5 @@
 import { checkResult, citation, filesOf } from './metadata.js';
 
-const warningNoResult = "Could not be determined.";
-
 function getRestrictedFiles(files) {
   return files.filter((file) => file?.restricted === true);
 }
@@ -59,7 +57,7 @@ export function checkFileAccess(context) {
           || file?.dataFile?.fileAccessRequest === false)
           && !file?.dataFile?.embargo)) {
         // There exists at least one file that is not restricted or access requestable and not embargoed
-        warning = 'Not all files are closed or embargoed, check if this makes sense.';
+        warning = 'Not all files are closed or embargoed.';
       } else if (files.every((file) => file?.restricted === false
           || file?.dataFile?.embargo)) { // no file is closed or embargoed
         warning = 'No files are closed';
@@ -71,8 +69,7 @@ export function checkFileAccess(context) {
   }
 
   const additionalInfo = {};
-  if (!result && !warning) {
-    warning = warningNoResult;
+  if (result == null && (warning == null || warning === '')) {
     additionalInfo.no_result = true;
   }
 

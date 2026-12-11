@@ -33,8 +33,8 @@ export function checkFileExtensions(context) {
   }
 
   const additionalInfo = {};
-  if (!result && !warning) {
-    warning = warningNoResult;
+  if (result == null && (warning == null || warning === '')) {
+    // warning = warningNoResult;
     additionalInfo.no_result = true;
   }
 
