@@ -78,12 +78,14 @@ export class DatasetContext {
     readonly files: DatasetFile[];
     readonly metadata: FlattenedMetadata;
     readonly metadataBlocks: Record<string, MetadataBlock>;
+    readonly metadataJson: any;
 
     constructor(version: DatasetVersion) {
         this.license = version.license;
         this.files = version.files ?? [];
         this.metadataBlocks = version.metadataBlocks ?? {};
         this.metadata = this.flattenMetadataBlocks(this.metadataBlocks);
+        this.metadataJson = version;
     }
 
     flattenMetadataBlocks(blocks: Record<string, MetadataBlock>): FlattenedMetadata {
