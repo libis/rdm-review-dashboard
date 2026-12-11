@@ -70,9 +70,7 @@ export class Checks {
         return false;
       } else if (issue.result?.result===true) {
         passedChecks ++;
-      } else if (issue.result?.warning===null) {
-        passedChecks ++; 
-      }
+      } 
     }
     if (numScripts === passedChecks) {
       return true;
@@ -127,6 +125,12 @@ export class Checks {
     }
     if (condition.toLowerCase() === "fail_or_warning" || condition.toLowerCase() === "fw" || condition.toLowerCase() === "on_fail_or_warning") {
       if (checkResult.result === false || checkResult.warning !== null ) {
+        return true;
+      }
+    }
+
+    if (condition.toLowerCase() === "not_succeeded" ) {
+      if (checkResult.result !== true ) {
         return true;
       }
     }

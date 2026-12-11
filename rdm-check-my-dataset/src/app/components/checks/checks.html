@@ -16,11 +16,11 @@
       innerHTML="{{ getAllChecksSucceededHTML() }}">
     </div>
     } @else {
-    @for (category of getCategories(checkResults(), "fail_or_warning"); track category) {
+    @for (category of getCategories(checkResults(), "not_succeeded"); track category) {
     <h3 style="padding-left: 1.5em">{{ capitalizeFirst(category) }}</h3>
     <div style="border: solid rgb(191, 203, 207) 1px; padding: 1.5em; margin: 1em">
       @for (issue of filterByCategory(checkResults(), category); track issue.id)
-      { @if(isIssueDisplayed(issue, "fail_or_warning")) {
+      { @if(isIssueDisplayed(issue, "not_succeeded")) {
       @if(issue.definition?.overview_content ) {
       <p-accordion [value]="['0']" [multiple]="true">
         <p-accordion-panel value="0">
