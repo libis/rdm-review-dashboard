@@ -1,7 +1,5 @@
 import { checkResult, citation } from './metadata.js';
 
-const warningNoResult = "Could not be determined.";
-
 export function checkFormat(context) {
   let result = null;
   let warning = null;
@@ -11,8 +9,7 @@ export function checkFormat(context) {
   }
 
   const additionalInfo = {};
-  if (!result && !warning) {
-    warning = warningNoResult;
+  if (result == null && (warning == null || warning === '')) {
     additionalInfo.no_result = true;
   }
 

@@ -30,10 +30,12 @@ export function checkKeywords(context) {
   if (!warning && keywords.length === 0) {
     warning = 'There are no keywords.';
   }
+  if (warning==null && keywords.length > 0) {
+    result = true;
+  }
 
   const additionalInfo = {};
-  if (!result && !warning) {
-    warning = warningNoResult;
+  if (result == null && (warning == null || warning === '')) {
     additionalInfo.no_result = true;
   }
 

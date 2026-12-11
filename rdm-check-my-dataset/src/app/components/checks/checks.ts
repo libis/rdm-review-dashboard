@@ -70,6 +70,8 @@ export class Checks {
         return false;
       } else if (issue.result?.result===true) {
         passedChecks ++;
+      } else if (issue.result?.warning===null) {
+        passedChecks ++; 
       }
     }
     if (numScripts === passedChecks) {
@@ -81,7 +83,6 @@ export class Checks {
     var doneChecks = 0;
     var numScripts = 0;
     for (let issue of this.checkResults()) {
-      console.log(issue)
       if (issue.definition?.script && issue.definition?.script !== "") {
         numScripts ++;
       }
@@ -109,7 +110,6 @@ export class Checks {
     }
 
     if (condition.toLowerCase() === "checked") {
-      console.log(issue, checkResult);
         return true;
       
     }
@@ -133,10 +133,19 @@ export class Checks {
     return false;
 
   }
+
+  public capitalizeFirst(s: string) {
+      return s.charAt(0).toUpperCase() + s.substring(1);
+  }
+
   public getCategories(issues: any[], issueDisplayCondition: string) {
     var result: string[] = [];
     for (let issue of issues) {
-      if (!this.isIssueDisplayed(issue, issueDisplayCondition)) {
+      var condition = issueDisplayCondition;
+      if (condition == "display_in_tips") {
+        condition = issue.definition?.display_in_tips;
+      }
+      if (!this.isIssueDisplayed(issue, condition)) {
         continue;
       }
       if (!result.includes(issue.definition["category"])) {
@@ -149,7 +158,7 @@ export class Checks {
   }
 
   public getNoResultWarning() {
-    return this.config.noResultWarning();
+    return this.config.noResultWarning;
   }
 
   public filterByCategory(issues: any[], category: string) {
@@ -191,7 +200,6 @@ export class Checks {
     const callbackUrl = this.decodeCallback(encodedCallback);
     const callback = new URL(callbackUrl);
 
-    console.log(callback.pathname + callback.search)
     const params = await this.fetchJson(callback.pathname + callback.search, 'Dataverse signed callback');
     const dataverseParams = params.queryParameters ?? {};
     const signedUrls = params.signedUrls ?? [];
@@ -199,7 +207,6 @@ export class Checks {
     const signedUrlFor = (name: string) => {
       const call = signedUrls.find((item: any) => item.name === name);
       if (!call?.signedUrl) throw new Error(`Dataverse did not provide the ${name} signed URL.`);
-      this.checkingStatus.set("error");
       return call.signedUrl;
     };
 
@@ -234,12 +241,8 @@ export class Checks {
 
   }
 
-  openDatasetInNewTab() {
-    console.log("open in new tab");
-  }
 
   private unwrap(payload: any) {
-    this.checkingStatus.set("error");
     if (!payload || payload.status === 'ERROR') throw new Error(payload?.message ?? 'Dataverse returned an error.');
     return payload.data ?? payload;
   }
@@ -267,4 +270,3 @@ export class Checks {
     return this.config.allChecksSucceededHTML.replace("{dataverseName}", this.config.dataverseName).replace("{helpDeskEmail}", this.config.helpDeskEmail);
   }
 }
-        

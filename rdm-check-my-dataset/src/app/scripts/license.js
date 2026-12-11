@@ -1,13 +1,10 @@
 import { checkResult } from './metadata.js';
 
-const warningNoResult = "Could not be determined.";
-
 export function checkLicense(context) {
   let result = null;
   let warning = null;
 
-  const license = context.dataset?.license ?? {};
-
+  const license = context.license ?? {};
   if ('uri' in license) {
     if (license.uri !== 'https://www.kuleuven.be/rdm/en/rdr/license-selection') {
       result = true;
@@ -17,8 +14,7 @@ export function checkLicense(context) {
   }
 
   const additionalInfo = {};
-  if (!result && !warning) {
-    warning = warningNoResult;
+  if (result == null && (warning == null || warning === '')) {
     additionalInfo.no_result = true;
   }
 

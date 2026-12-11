@@ -1,7 +1,5 @@
 import { checkResult, filesOf } from './metadata.js';
 
-const warningNoResult = "Could not be determined.";
-
 function countFileRestrictions(files) {
   let numRestrictedFiles = 0;
   let numNonRestrictedFiles = 0;
@@ -19,18 +17,19 @@ function countFileRestrictions(files) {
 function checkLicenceAndRestrictions(files, licenseUri, licenseName) {
   let result = null;
   let warning = null;
-  let allButOneFileRestricted = false;
+  let atLeastOneRestrictedAndExactlyOneOpen = false;
   let allFilesOpen = false;
   let allFilesRestricted = false;
   const [numRestrictedFiles, numNonRestrictedFiles] = countFileRestrictions(files);
 
   if (numNonRestrictedFiles === 1 && numRestrictedFiles === files.length - 1 && numRestrictedFiles > 0) {
-    allButOneFileRestricted = true;
-  }
-  if (numNonRestrictedFiles === files.length) {
-    allFilesOpen = true;
+    atLeastOneRestrictedAndExactlyOneOpen = true;
+  } // exactly one non-restricted & rest of the files restricted & at least one restricted
+  
+  if (numNonRestrictedFiles === files.length) { // all open
+    allFilesOpen = true; 
     allFilesRestricted = false;
-  } else if (numRestrictedFiles === files.length) {
+  } else if (numRestrictedFiles === files.length) { // All restricted
     allFilesOpen = false;
     allFilesRestricted = true;
   }
@@ -38,40 +37,47 @@ function checkLicenceAndRestrictions(files, licenseUri, licenseName) {
   switch (licenseUri) {
     case 'https://www.kuleuven.be/rdm/en/rdr/custom-kuleuven':
       // case custom ku leuven
-      if (allButOneFileRestricted) { // all but one restricted, custom license -> ok
+      if (atLeastOneRestrictedAndExactlyOneOpen) { // all but one restricted & custom license -> result true, no warning
         result = true;
         warning = null;
-      } else if (allFilesRestricted) { // all restricted -> readme?
+      } else if (allFilesRestricted) { // all restricted -> warning: "README?", no result
         result = null;
         warning = 'All files are restricted, possibly including the README file.';
-      } else { // more than 1 files open or all files open -> no warning, no result
+      } else if (allFilesOpen) { // all files open -> warning "Custom KU Leuven Chosen", no result
+        result = null;
+        warning = "If the license option \"Custom KU Leuven\" is selected, all files (except the README file) must be restricted or closed";
+      } else {  // all remaining cases -> no warning, no result
         result = null;
         warning = null;
       }
       break;
-    default:
-      if (allButOneFileRestricted) {
+    default: // case other licences
+      if (atLeastOneRestrictedAndExactlyOneOpen) {
         result = null;
         warning = `All files except one is restricted,\n but licence is ${licenseName}. Custom KU Leuven Licence must be chosen.`;
       } else if (allFilesRestricted) {
         result = null;
-        warning = `All are restricted,\n but licence is ${licenseName}. Custom KU Leuven Licence must be chosen. \n README file possibly restricted.`;
-      } else { // more than 1 files or all files open -> no warning, no result
+        warning = `All files are restricted,\n but licence is ${licenseName}. Custom KU Leuven Licence must be chosen. \n README file possibly restricted.`;
+      } else if (allFilesOpen) { // all files open -> no warning, result true
         result = true;
         warning = null;
+      } else { // all remaining cases  -> no warning, result true
+          result = true;
+          warning = null;
+
       }
   }
   return [result, warning];
 }
 
 export function checkCustomLicense(context) {
-  const licenseUri = context.dataset?.license?.uri;
-  const licenseName = context.dataset?.license?.name ?? 'None'; // Python prints None as "None"
+  const licenseUri = context.license?.uri;
+  const licenseName = context.license?.name ?? 'None'; // Python prints None as "None"
   let [result, warning] = checkLicenceAndRestrictions(filesOf(context), licenseUri, licenseName);
 
   const additionalInfo = {};
-  if (!result && !warning) {
-    warning = warningNoResult;
+  if (result == null && (warning == null || warning === '')) {
+    // warning = warningNoResult;
     additionalInfo.no_result = true;
   }
 

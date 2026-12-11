@@ -5,7 +5,6 @@ const fnameMatchesRegex = /^(?:\d+[-_])?read_?me(?:[-_][a-z0-9]+)*(?:\.(?:md|mar
 
 const warningNoReadmeFound = 'There are no readme files.';
 const warningGtOneReadmesFound = (numReadmes) => `There are ${numReadmes} readme files.`;
-const warningNoResult = 'No README file is detected.';
 
 function isFilenameReadme(fname) {
   return fnameMatchesRegex.test(fname);
@@ -51,14 +50,16 @@ function checkReadmeFiles(readmes) {
 
 export function checkReadme(context) {
   const readmes = getReadmeFiles(filesOf(context));
+  console.log('checkReadme input', { files: context.files, readmes });
 
   let [result, warning] = checkReadmeFiles(readmes);
-
   const additionalInfo = {};
-  if (!result && !warning) {
-    warning = warningNoResult;
+  if (result == null && (warning == null || warning === '')) {
     additionalInfo.no_result = true;
   }
-
+  if (warning === '') {
+    warning = null;
+  }
+  console.log('checkReadme output', { result, warning, additionalInfo });
   return checkResult(result, warning, additionalInfo);
 }
