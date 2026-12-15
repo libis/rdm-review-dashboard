@@ -22,6 +22,21 @@ build-check:
 	echo "Building check-my-dataset ui ..."
 	cd ./rdm-check-my-dataset && npm install && rm -rf ./dist && npx ng build --configuration="production" --base-href $(BASE_HREF_CHECK)
 
+# Check My Dataset is served by the proxy as static files from rdm-deployment.
+# This builds it and copies the build there; assets/ (settings, issue definitions,
+# header, footer, logo) belongs to rdm-deployment and is left as it is.
+DEPLOYMENT_DIR ?= ../rdm-deployment
+CHECK_MY_DATASET_DIR = $(DEPLOYMENT_DIR)/config/proxy/html/check-my-dataset
+CHECK_MY_DATASET_DIST = ./rdm-check-my-dataset/dist/rdm-check-my-dataset
+
+.PHONY: refresh_check_my_dataset_deploy
+refresh_check_my_dataset_deploy:
+	test -f $(CHECK_MY_DATASET_DIR)/assets/issue-definitions.json || { echo "Not found: $(CHECK_MY_DATASET_DIR), set DEPLOYMENT_DIR"; exit 1; }
+	echo "Building check-my-dataset for $(CHECK_MY_DATASET_DIR) ..."
+	cd ./rdm-check-my-dataset && npm install && rm -rf ./dist && npx ng build --configuration="production" --base-href /check-my-dataset/
+	rsync -a --delete --exclude /assets/ --exclude /3rdpartylicenses.txt $(CHECK_MY_DATASET_DIST)/browser/ $(CHECK_MY_DATASET_DIR)/
+	cp $(CHECK_MY_DATASET_DIST)/3rdpartylicenses.txt $(CHECK_MY_DATASET_DIR)/
+
 # `build` is the cross-repo contract target — rdm-deployment's initialize.mak
 # builds every sibling repo with `make build STAGE=…`.
 .PHONY: build
