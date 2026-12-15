@@ -1,0 +1,15 @@
+[
+  {
+    "id": "template",
+    "category": "general",
+    "script": "template",
+    "title": "Template check",
+    "overview_header": "Describe the requirement here.",
+    "overview_content": "Explain how to meet the requirement.",
+    "all_results_header": "The requirement is met",
+    "tips_header": "",
+    "tips_content": "",
+    "display_in_tips": "never",
+    "no_result_warning": ""
+  }
+]
