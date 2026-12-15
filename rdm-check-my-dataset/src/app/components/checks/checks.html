@@ -6,7 +6,7 @@
   <h1>
     Check my dataset results for
     <em>
-      <a class="dataset-link">{{ datasetTitle() }} [{{ datasetPid() }}] </a></em>
+      <a class="dataset-link" [href]="datasetUrl()" target="_blank" rel="noopener">{{ datasetTitle() }} [{{ datasetPid() }}] </a></em>
   </h1>
   <div id="overview" class="section">
     <h2>Overview</h2>
@@ -35,7 +35,7 @@
               </span>
             </div>
           </p-accordion-header>
-          <p-accordion-content style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-top: bottom">
+          <p-accordion-content style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-bottom: 0">
             <div [innerHTML]="issue.definition?.overview_content"></div>
           </p-accordion-content>
         </p-accordion-panel>
@@ -89,7 +89,7 @@
       </p-accordion>
     </div>
 
-  <div id="tips" class="tips" class="section">
+  <div id="tips" class="tips section">
     <h2>General tips to improve your dataset</h2>
     <div style="border: solid rgb(191, 203, 207) 1px; padding: 1.5em; margin: 1em">
       @for (category of getCategories(checkResults(), "display_in_tips"); track category) {
@@ -108,7 +108,7 @@
                       </div>
                   </p-accordion-header>
                   <p-accordion-content>
-                    <p style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-top: bottom"
+                    <p style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-bottom: 0"
                       [innerHTML]="issue.definition?.tips_content"></p>
                   </p-accordion-content>
                 </p-accordion-panel>
