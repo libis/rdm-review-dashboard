@@ -3,7 +3,8 @@
 Check My Dataset is no longer served from the review image. The proxy serves it as static files from
 rdm-deployment (`config/proxy/html/check-my-dataset`), and the Dataverse tool points to `/check-my-dataset/`.
 To publish a change in `rdm-check-my-dataset`, run `make refresh_check_my_dataset_deploy` and commit the result
-in rdm-deployment. The texts (settings, issue definitions, header, footer, logo) live in that folder's `assets/`.
+in rdm-deployment. The texts (settings, issue definitions, header, footer, logo) and the checks live in that
+folder's `assets/`. Like the Python autochecks, each check is `assets/checks/<script>.js` exporting `run(context)`.
 
 ## Check My Dataset leftovers in the review dashboard
 
@@ -26,6 +27,7 @@ in rdm-deployment. The texts (settings, issue definitions, header, footer, logo)
   `npm ci` fails and every build rewrites the lock file.
 - The image tag stays `1.5.1` across builds, so nobody can tell which build runs where. Bump it per release.
 - Angular 21 does not support Node 26, which `.tool-versions` pins; the build warns.
+- 3 of the 5 unit tests in `rdm-check-my-dataset` fail on main (the generated "should create" specs).
 - Check My Dataset: `Config.apiUrl` and `Config.introHTML` are never used, and `scripts/readme.js` logs the
   dataset's file list to the browser console.
 - Check My Dataset: "All checks passed" can never show. `format` never returns true, `fileAccess` never returns
