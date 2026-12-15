@@ -16,8 +16,12 @@ folder's `assets/`. Like the Python autochecks, each check is `assets/checks/<sc
   `GET .../draft/metadata`, `GET .../draft/info` and `GET .../draft/files` in `views/datasets.py`. With them
   `autochecks/autocheck_orchestrator.py`, `read_check_my_dataset_issue_definitions` in `services/issue.py` and
   the required `checkMyDatasetIssueDefinitionsFile` setting.
+- The huey task queue only served those endpoints: `autochecks/autocheck_tasks.py`, the huey setup in
+  `autochecks/autocheck_cfg.py` and the `autocheck-consumer` Makefile target. The dashboard's own
+  `issues/autochecks/:update` runs the checks in the web process. rdm-deployment no longer runs the
+  `review_tasks` consumer.
 - After the code above is gone, in rdm-deployment: the `CheckMyDatasetUIPath` and `checkMyDatasetIssueDefinitionsFile`
-  keys in `backend_config.json`. The file the second one points to is already removed.
+  keys in `backend_config.json` (the file the second one points to is already removed), and the `huey_*` keys.
 - `rdm-review-dashboard-ui/src/assets/settings.json` still has the checker keys `introHTML`,
   `allChecksSucceededHTML` and `noResultWarning`.
 
