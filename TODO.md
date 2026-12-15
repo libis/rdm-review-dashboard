@@ -27,4 +27,5 @@ folder's `assets/`. Like the Python autochecks, each check is `assets/checks/<sc
   `npm ci` fails and every build rewrites the lock file.
 - The image tag stays `1.5.1` across builds, so nobody can tell which build runs where. Bump it per release.
 - Angular 21 does not support Node 26, which `.tool-versions` pins; the build warns.
-- Check My Dataset: `Config.apiUrl` and `Config.introHTML` are never used.
+- Check My Dataset: never used are `Config.apiUrl`, `Config.introHTML`, `models/dataset.ts`, the `HttpClient`
+  injected in `checks.ts`, and `@if (true)` in `checks.html`.
