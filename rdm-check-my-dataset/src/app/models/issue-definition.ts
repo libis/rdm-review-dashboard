@@ -11,6 +11,7 @@ export interface IssueDefinition {
     tips_header: string,
     tips_content: string,
     display_in_tips: string,
+    no_result_warning?: string,
 }
 
 

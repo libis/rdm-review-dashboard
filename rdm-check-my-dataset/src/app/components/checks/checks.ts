@@ -12,7 +12,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SpeedDialModule } from 'primeng/speeddial';
 import { CheckItem } from '../check-item/check-item';
-import { runChecks } from './script-runner';
+import { loadChecks, runChecks } from './script-runner';
 import { MenuItem, MessageService } from 'primeng/api';
 
 @Component({
@@ -59,24 +59,19 @@ export class Checks {
     }
   );
 
-  public isAllChecksPassed(){
-    var passedChecks = 0;
-    var numScripts = 0;
-    for (let issue of this.checkResults()) {
-      if (issue.definition?.script && issue.definition?.script !== "") {
-        numScripts ++;
-      }
-      if (issue.result && issue.result.result === false) {
-        return false;
-      } else if (issue.result?.result===true) {
-        passedChecks ++;
-      } 
-    }
-    if (numScripts === passedChecks) {
-      return true;
-    }
-    return false;
+  // A check without a result does not block: it is listed to be checked by hand.
+  public isAllChecksPassed() {
+    return !this.checkResults().some((issue) => issue.result && this.isProblem(issue.result));
   }
+
+  private isProblem(result: CheckResult) {
+    return result.result === false || (result.result !== true && !!result.warning);
+  }
+
+  private isNoResult(result: CheckResult) {
+    return result.result == null && !result.warning;
+  }
+
   public isAllChecksDone(){
     var doneChecks = 0;
     var numScripts = 0;
@@ -129,6 +124,10 @@ export class Checks {
       }
     }
 
+    if (condition.toLowerCase() === "no_result") {
+      return this.isNoResult(checkResult);
+    }
+
     if (condition.toLowerCase() === "not_succeeded" ) {
       if (checkResult.result !== true ) {
         return true;
@@ -161,8 +160,20 @@ export class Checks {
 
   }
 
-  public getNoResultWarning() {
-    return this.config.noResultWarning;
+  // The check's own no-result text from issue-definitions.json, or the general one from settings.json.
+  public getNoResultText(issue: any) {
+    return issue.definition?.no_result_warning || this.config.noResultWarning;
+  }
+
+  public getOverviewText(issue: any) {
+    if (issue.result && this.isNoResult(issue.result)) {
+      return this.getNoResultText(issue);
+    }
+    return issue.result?.warning ?? issue.definition?.overview_header;
+  }
+
+  public overviewCondition() {
+    return this.isAllChecksPassed() ? "no_result" : "not_succeeded";
   }
 
   public filterByCategory(issues: any[], category: string) {
@@ -223,6 +234,7 @@ export class Checks {
 
   async ngOnInit() {
     await this.config.loadIssues();
+    await loadChecks((this.issues() ?? []).map((issue) => issue.script));
     this.items = [
       {
         label: 'Contact Helpdesk',
@@ -230,7 +242,7 @@ export class Checks {
         icon: 'pi pi-question',
         command: () => {
     window.open(
-      `mailto:${this.config.helpDeskEmail}?subject=[Check-My-Dataset Review] (${'doi'})`, "_top");
+      `mailto:${this.config.helpDeskEmail}?subject=${encodeURIComponent(`[Check-My-Dataset Review] (${this.datasetPid()})`)}`, "_top");
         },
       },
       {

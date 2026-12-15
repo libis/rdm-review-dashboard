@@ -6,7 +6,7 @@
   <h1>
     Check my dataset results for
     <em>
-      <a class="dataset-link">{{ datasetTitle() }} [{{ datasetPid() }}] </a></em>
+      <a class="dataset-link" [href]="datasetUrl()" target="_blank" rel="noopener">{{ datasetTitle() }} [{{ datasetPid() }}] </a></em>
   </h1>
   <div id="overview" class="section">
     <h2>Overview</h2>
@@ -15,12 +15,15 @@
     <div class="issue-item" style="padding-left: 1.8em; padding-right: 2em; padding-top: 0em; padding-bottom: 0em;"
       innerHTML="{{ getAllChecksSucceededHTML() }}">
     </div>
-    } @else {
-    @for (category of getCategories(checkResults(), "not_succeeded"); track category) {
+    @if (getCategories(checkResults(), "no_result").length > 0) {
+    <h3 style="padding-left: 1.5em">Please check these by hand</h3>
+    }
+    }
+    @for (category of getCategories(checkResults(), overviewCondition()); track category) {
     <h3 style="padding-left: 1.5em">{{ capitalizeFirst(category) }}</h3>
     <div style="border: solid rgb(191, 203, 207) 1px; padding: 1.5em; margin: 1em">
       @for (issue of filterByCategory(checkResults(), category); track issue.id)
-      { @if(isIssueDisplayed(issue, "not_succeeded")) {
+      { @if(isIssueDisplayed(issue, overviewCondition())) {
       @if(issue.definition?.overview_content ) {
       <p-accordion [value]="['0']" [multiple]="true">
         <p-accordion-panel value="0">
@@ -28,11 +31,11 @@
             <div style="padding-bottom: 0; margin-bottom: 0">
               {{ issue.definition?.title }}
               <span style="font-weight: normal">
-                - {{ issue.result?.warning ?? issue.definition?.overview_header  }}
+                - {{ getOverviewText(issue) }}
               </span>
             </div>
           </p-accordion-header>
-          <p-accordion-content style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-top: bottom">
+          <p-accordion-content style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-bottom: 0">
             <div [innerHTML]="issue.definition?.overview_content"></div>
           </p-accordion-content>
         </p-accordion-panel>
@@ -42,7 +45,7 @@
         <div style="font-weight: bold;">
           {{ issue.definition?.title }} -
           <span style="font-weight: normal">
-            {{ issue.result?.warning ?? issue.definition?.overview_header }}
+            {{ getOverviewText(issue) }}
           </span>
         </div>
       </div>
@@ -51,8 +54,6 @@
       }
       }
     </div>
-    }
-
     }
   </div>
 
@@ -88,7 +89,7 @@
       </p-accordion>
     </div>
 
-  <div id="tips" class="tips" class="section">
+  <div id="tips" class="tips section">
     <h2>General tips to improve your dataset</h2>
     <div style="border: solid rgb(191, 203, 207) 1px; padding: 1.5em; margin: 1em">
       @for (category of getCategories(checkResults(), "display_in_tips"); track category) {
@@ -107,7 +108,7 @@
                       </div>
                   </p-accordion-header>
                   <p-accordion-content>
-                    <p style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-top: bottom"
+                    <p style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-bottom: 0"
                       [innerHTML]="issue.definition?.tips_content"></p>
                   </p-accordion-content>
                 </p-accordion-panel>
