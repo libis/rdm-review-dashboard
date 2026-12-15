@@ -31,5 +31,7 @@ folder's `assets/`. Like the Python autochecks, each check is `assets/checks/<sc
   `npm ci` fails and every build rewrites the lock file.
 - The image tag stays `1.5.1` across builds, so nobody can tell which build runs where. Bump it per release.
 - Angular 21 does not support Node 26, which `.tool-versions` pins; the build warns.
+- The "Python tests" job in `run-unit-tests.yml` runs Python 3.11, but `tests/test_shelve_resources.py` uses
+  f-strings that need 3.12 or newer, so it fails at collection. The image uses Python 3.14.
 - Check My Dataset: never used are `Config.apiUrl`, `Config.introHTML`, `models/dataset.ts`, the `HttpClient`
   injected in `checks.ts`, and `@if (true)` in `checks.html`.
