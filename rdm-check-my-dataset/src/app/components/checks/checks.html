@@ -15,12 +15,15 @@
     <div class="issue-item" style="padding-left: 1.8em; padding-right: 2em; padding-top: 0em; padding-bottom: 0em;"
       innerHTML="{{ getAllChecksSucceededHTML() }}">
     </div>
-    } @else {
-    @for (category of getCategories(checkResults(), "not_succeeded"); track category) {
+    @if (getCategories(checkResults(), "no_result").length > 0) {
+    <h3 style="padding-left: 1.5em">Please check these by hand</h3>
+    }
+    }
+    @for (category of getCategories(checkResults(), overviewCondition()); track category) {
     <h3 style="padding-left: 1.5em">{{ capitalizeFirst(category) }}</h3>
     <div style="border: solid rgb(191, 203, 207) 1px; padding: 1.5em; margin: 1em">
       @for (issue of filterByCategory(checkResults(), category); track issue.id)
-      { @if(isIssueDisplayed(issue, "not_succeeded")) {
+      { @if(isIssueDisplayed(issue, overviewCondition())) {
       @if(issue.definition?.overview_content ) {
       <p-accordion [value]="['0']" [multiple]="true">
         <p-accordion-panel value="0">
@@ -28,7 +31,7 @@
             <div style="padding-bottom: 0; margin-bottom: 0">
               {{ issue.definition?.title }}
               <span style="font-weight: normal">
-                - {{ issue.result?.warning ?? issue.definition?.overview_header  }}
+                - {{ getOverviewText(issue) }}
               </span>
             </div>
           </p-accordion-header>
@@ -42,7 +45,7 @@
         <div style="font-weight: bold;">
           {{ issue.definition?.title }} -
           <span style="font-weight: normal">
-            {{ issue.result?.warning ?? issue.definition?.overview_header }}
+            {{ getOverviewText(issue) }}
           </span>
         </div>
       </div>
@@ -51,8 +54,6 @@
       }
       }
     </div>
-    }
-
     }
   </div>
 

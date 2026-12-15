@@ -28,11 +28,16 @@
 
     @else {
       <td>
-        <div style="padding: 0.5rem; display: inline" [pTooltip]="getNoResultWarning()" >
+        <div style="padding: 0.5rem; display: inline" [pTooltip]="getNoResultText()" >
           <i class="pi pi-exclamation-triangle orange-icon dropshadow" style="opacity: 0.5;"></i>
         </div>
       </td>
     }
-    <div>{{ issue.definition?.all_results_header }}</div>
+    <div>
+      {{ issue.definition?.all_results_header }}
+      @if (isNoResult()) {
+        <div style="font-style: italic">{{ getNoResultText() }}</div>
+      }
+    </div>
   </tr>
 </table>

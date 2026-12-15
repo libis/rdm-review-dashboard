@@ -12,8 +12,13 @@ export class CheckItem {
   @Input() issue!: any|null;
   private readonly config = inject(Config);
   
-  public getNoResultWarning() {
-    return this.config.noResultWarning;
+  // The check's own no-result text from issue-definitions.json, or the general one from settings.json.
+  public getNoResultText() {
+    return this.issue?.definition?.no_result_warning || this.config.noResultWarning;
+  }
+
+  public isNoResult() {
+    return this.issue?.result?.result == null && !this.issue?.result?.warning;
   }
 
 }
