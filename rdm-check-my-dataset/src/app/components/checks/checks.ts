@@ -242,7 +242,7 @@ export class Checks {
         icon: 'pi pi-question',
         command: () => {
     window.open(
-      `mailto:${this.config.helpDeskEmail}?subject=[Check-My-Dataset Review] (${'doi'})`, "_top");
+      `mailto:${this.config.helpDeskEmail}?subject=${encodeURIComponent(`[Check-My-Dataset Review] (${this.datasetPid()})`)}`, "_top");
         },
       },
       {
