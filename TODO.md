@@ -16,8 +16,8 @@ folder's `assets/`. Like the Python autochecks, each check is `assets/checks/<sc
   `GET .../draft/metadata`, `GET .../draft/info` and `GET .../draft/files` in `views/datasets.py`. With them
   `autochecks/autocheck_orchestrator.py`, `read_check_my_dataset_issue_definitions` in `services/issue.py` and
   the required `checkMyDatasetIssueDefinitionsFile` setting.
-- After the code above is gone, in rdm-deployment: `config/review-dashboard/check_my_dataset_issue_definitions.json`
-  and the `CheckMyDatasetUIPath` and `checkMyDatasetIssueDefinitionsFile` keys in `backend_config.json`.
+- After the code above is gone, in rdm-deployment: the `CheckMyDatasetUIPath` and `checkMyDatasetIssueDefinitionsFile`
+  keys in `backend_config.json`. The file the second one points to is already removed.
 - `rdm-review-dashboard-ui/src/assets/settings.json` still has the checker keys `introHTML`,
   `allChecksSucceededHTML` and `noResultWarning`.
 
