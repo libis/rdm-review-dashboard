@@ -27,5 +27,4 @@ folder's `assets/`. Like the Python autochecks, each check is `assets/checks/<sc
   `npm ci` fails and every build rewrites the lock file.
 - The image tag stays `1.5.1` across builds, so nobody can tell which build runs where. Bump it per release.
 - Angular 21 does not support Node 26, which `.tool-versions` pins; the build warns.
-- 3 of the 5 unit tests in `rdm-check-my-dataset` fail on main (the generated "should create" specs).
 - Check My Dataset: `Config.apiUrl` and `Config.introHTML` are never used.
