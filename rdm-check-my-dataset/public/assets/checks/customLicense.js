@@ -70,7 +70,7 @@ function checkLicenceAndRestrictions(files, licenseUri, licenseName) {
   return [result, warning];
 }
 
-export function checkCustomLicense(context) {
+export function run(context) {
   const licenseUri = context.license?.uri;
   const licenseName = context.license?.name ?? 'None'; // Python prints None as "None"
   let [result, warning] = checkLicenceAndRestrictions(filesOf(context), licenseUri, licenseName);

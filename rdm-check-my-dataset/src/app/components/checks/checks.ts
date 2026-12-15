@@ -12,7 +12,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SpeedDialModule } from 'primeng/speeddial';
 import { CheckItem } from '../check-item/check-item';
-import { runChecks } from './script-runner';
+import { loadChecks, runChecks } from './script-runner';
 import { MenuItem, MessageService } from 'primeng/api';
 
 @Component({
@@ -223,6 +223,7 @@ export class Checks {
 
   async ngOnInit() {
     await this.config.loadIssues();
+    await loadChecks((this.issues() ?? []).map((issue) => issue.script));
     this.items = [
       {
         label: 'Contact Helpdesk',

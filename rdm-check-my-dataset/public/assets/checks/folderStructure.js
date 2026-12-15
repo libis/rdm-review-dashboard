@@ -25,7 +25,7 @@ function isNumFilenameContainingCharsGreaterThanMinFilenum(context, chars, minFi
   return false;
 }
 
-export function checkFolderStructure(context) {
+export function run(context) {
   if (filesOf(context).length === 0) {
     const result = null;
     const message = 'No files in dataset.';

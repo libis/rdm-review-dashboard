@@ -4,7 +4,7 @@ function getRestrictedFiles(files) {
   return files.filter((file) => file?.restricted === true);
 }
 
-export function checkFileAccess(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

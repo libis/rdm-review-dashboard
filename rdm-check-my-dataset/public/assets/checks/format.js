@@ -1,6 +1,6 @@
 import { checkResult, citation } from './metadata.js';
 
-export function checkFormat(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

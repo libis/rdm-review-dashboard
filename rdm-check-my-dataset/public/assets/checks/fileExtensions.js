@@ -11,7 +11,7 @@ function hasExtension(filename) {
   return dot > 0 && dot < name.length - 1;
 }
 
-export function checkFileExtensions(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

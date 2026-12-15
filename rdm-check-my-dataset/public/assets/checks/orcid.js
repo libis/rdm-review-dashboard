@@ -12,7 +12,7 @@ function containsKULeuven(affiliation) {
   return false;
 }
 
-export function checkOrcid(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

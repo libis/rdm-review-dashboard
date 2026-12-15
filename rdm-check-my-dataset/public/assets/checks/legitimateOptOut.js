@@ -2,7 +2,7 @@ import { checkResult, citation } from './metadata.js';
 
 const warningNoResult = "Could not be determined.";
 
-export function checkLegitimateOptOut(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

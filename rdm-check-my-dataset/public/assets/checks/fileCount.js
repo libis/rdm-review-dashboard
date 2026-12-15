@@ -4,7 +4,7 @@ const warningNoFiles = 'No files in dataset.';
 const maxFilenum = 1000;
 const warningNoResult = "Could not be determined.";
 
-export function checkFileCount(context) {
+export function run(context) {
   const files = filesOf(context);
   if (files.length === 0) {
     const result = null;

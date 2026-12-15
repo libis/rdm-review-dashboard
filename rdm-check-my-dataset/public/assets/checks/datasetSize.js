@@ -2,7 +2,7 @@ import { checkResult, fileSizeOf, filesOf } from './metadata.js';
 
 const warningNoResult = "Could not be determined.";
 
-export function checkDatasetSize(context) {
+export function run(context) {
   const allFiles = filesOf(context);
   if (allFiles.length === 0) {
     const result = null;

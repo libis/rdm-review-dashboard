@@ -11,7 +11,7 @@ function getNumWords(s) {
   return words.length;
 }
 
-export function checkCustomTerms(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

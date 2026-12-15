@@ -1,6 +1,6 @@
 import { checkResult } from './metadata.js';
 
-export function checkLicense(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

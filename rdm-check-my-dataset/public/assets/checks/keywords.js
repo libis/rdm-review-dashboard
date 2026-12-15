@@ -11,7 +11,7 @@ function containsChars(s, chars) {
   return false;
 }
 
-export function checkKeywords(context) {
+export function run(context) {
   let result = null;
   let warning = null;
 

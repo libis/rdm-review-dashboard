@@ -48,7 +48,7 @@ function checkReadmeFiles(readmes) {
   return [result, warning];
 }
 
-export function checkReadme(context) {
+export function run(context) {
   const readmes = getReadmeFiles(filesOf(context));
   console.log('checkReadme input', { files: context.files, readmes });
 
